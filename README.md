@@ -94,11 +94,11 @@ npm start
 
 第一次使用 GitHub Pages 时，请在仓库 `Settings -> Pages` 中将 Source 设为 `GitHub Actions`。
 
-发布 V1.2 示例：
+发布 V1.3 示例：
 
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 
 推送 tag 后，`Package extension` 会自动构建 ZIP 并创建 GitHub Release。
@@ -114,6 +114,7 @@ git push origin v1.2.0
 - 经典番茄钟：默认 25 / 5 / 15 分钟，4 轮一长休息，参数可在设置中调整
 - 独立音频控制：静音按钮控制专注白噪音与休息音乐，不影响阶段提示音
 - 场景联动：专注时弱化时钟、增强篝火动效；专注完成立即进入烤棉花糖近景并同时开始休息
+- 旅行者营地：篝火周围新增班卓琴、鼓、大提琴、摇椅、口琴、长笛与 Nomai 面具模型，还原围坐合奏的氛围
 - 音频：专注时播放篝火白噪音，专注开始 ding、休息开始 pop；短/长休息循环播放 Timber Hearth 背景音乐
 - 后台可靠：关闭标签后由 Service Worker 继续计时；标签在后台时推送浏览器通知
 - 确认交互：放弃专注、跳过休息使用统一弹窗，替代浏览器原生 `confirm`
@@ -165,8 +166,9 @@ git push origin v1.2.0
 |------|------|------|------|------|
 | 背景飞船 | `assets/outer_wilds__the_ship.glb` | [courgeon](https://sketchfab.com/courgeon) | [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/) | [Outer Wilds : The ship](https://sketchfab.com/3d-models/outer-wilds-the-ship-f6797d8650794c8387708f7ef78ee0d5) |
 | 烤棉花糖 | `assets/marshmallow_stick.glb` | [Maxitaxx](https://sketchfab.com/maxitaxx) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | [Marshmallow Stick](https://sketchfab.com/3d-models/marshmallow-stick-5b52a3e2c43044619f221777b9342ea2) |
+| Nomai 面具 | `assets/outer_wilds_-_nomai_mask_scan.glb` | [09williamsad](https://sketchfab.com/adamw1806) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | [Outer Wilds - Nomai Mask scan](https://sketchfab.com/3d-models/outer-wilds-nomai-mask-scan-cab879e52de8497898dd9c8048a4b5c7) |
 
-感谢 **courgeon** 与 **Maxitaxx** 的精美建模，让篝火场景更贴近 Outer Wilds 的氛围。
+感谢 **courgeon**、**Maxitaxx** 与 **09williamsad** 的精美建模，让篝火场景更贴近 Outer Wilds 的氛围。
 
 ## 技术说明
 

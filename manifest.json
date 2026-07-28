@@ -3,7 +3,7 @@
   "name": "木炉星篝火 new tab",
   "short_name": "木炉星篝火",
   "description": "Outer Wilds 风格篝火新标签页，包含番茄钟、TODO、快捷导航与稍后再看。",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

@@ -46771,6 +46771,108 @@ loadModelIntoGroup(ship, "./assets/outer_wilds__the_ship.glb", {
   name: "Outer Wilds ship",
 });
 
+const instrumentRingRadius = 4.5;
+function positionOnInstrumentRing(instrument, angleDegrees, y = 0, radius = instrumentRingRadius) {
+  const angle = MathUtils.degToRad(angleDegrees);
+  instrument.position.set(
+    Math.cos(angle) * radius,
+    y,
+    Math.sin(angle) * radius,
+  );
+}
+
+function inwardFacingYaw(angleDegrees) {
+  return MathUtils.degToRad(-90 - angleDegrees);
+}
+
+function tangentFacingYaw(angleDegrees) {
+  return MathUtils.degToRad(270 - angleDegrees);
+}
+
+const banjo = new Group();
+positionOnInstrumentRing(banjo, -81.3, 0.24);
+banjo.rotation.set(0.04, -0.08, -0.43);
+root.add(banjo);
+loadModelIntoGroup(banjo, "./assets/banjo_web_hq.glb", {
+  targetHeight: 4,
+  groundY: 0,
+  name: "Campfire banjo",
+});
+
+const africanDrum = new Group();
+positionOnInstrumentRing(africanDrum, 75.2);
+africanDrum.rotation.set(0, 0.24, 0);
+root.add(africanDrum);
+loadModelIntoGroup(africanDrum, "./assets/chet_african_drum_web_hq.glb", {
+  targetHeight: 1.2,
+  groundY: 0,
+  name: "Campfire African drum",
+});
+
+const celloAngle = -37.3;
+const cello = new Group();
+positionOnInstrumentRing(cello, celloAngle);
+cello.rotation.set(0, inwardFacingYaw(celloAngle), 0);
+root.add(cello);
+loadModelIntoGroup(cello, "./assets/prisoner_cello_web_hq.glb", {
+  targetHeight: 4.45,
+  groundY: 0,
+  name: "Campfire cello",
+});
+
+const rockingChairAngle = 19;
+const rockingChair = new Group();
+positionOnInstrumentRing(rockingChair, rockingChairAngle);
+rockingChair.rotation.set(0, inwardFacingYaw(rockingChairAngle), 0);
+root.add(rockingChair);
+loadModelIntoGroup(rockingChair, "./assets/esko_rocking_chair_web_hq.glb", {
+  targetHeight: 2.5,
+  groundY: 0,
+  name: "Campfire rocking chair",
+});
+
+const harmonicaAngle = 145;
+const harmonica = new Group();
+positionOnInstrumentRing(harmonica, harmonicaAngle);
+harmonica.rotation.set(0, MathUtils.degToRad(-10), 0);
+root.add(harmonica);
+loadModelIntoGroup(harmonica, "./assets/feldspar_harmonica_web_hq.glb", {
+  targetMaxSize: 0.72,
+  groundY: 0,
+  name: "Campfire harmonica",
+});
+
+const fluteAngle = 185;
+const flute = new Group();
+positionOnInstrumentRing(flute, fluteAngle, 0.18, instrumentRingRadius + 0.3);
+flute.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(
+  new Vector3(0, 0, 1),
+  new Vector3(1, 0, 0),
+  new Vector3(0, 1, 0),
+));
+flute.quaternion.premultiply(new Quaternion().setFromAxisAngle(
+  new Vector3(0, 1, 0),
+  tangentFacingYaw(fluteAngle),
+));
+root.add(flute);
+loadModelIntoGroup(flute, "./assets/gabro_flute_web_hq.glb", {
+  targetHeight: 2.25,
+  groundY: 0,
+  name: "Campfire flute",
+});
+
+const nomaiMaskAngle = 245;
+const nomaiMask = new Group();
+positionOnInstrumentRing(nomaiMask, nomaiMaskAngle);
+nomaiMask.rotation.set(0, inwardFacingYaw(nomaiMaskAngle), 0);
+root.add(nomaiMask);
+
+loadModelIntoGroup(nomaiMask, "./assets/outer_wilds_-_nomai_mask_scan.glb?v=c687baf8", {
+  targetMaxSize: 2.46,
+  groundY: 0,
+  name: "Campfire Nomai mask",
+});
+
 const logs = new Group();
 const logMat = new MeshStandardMaterial({
   color: 0x3e2414,
