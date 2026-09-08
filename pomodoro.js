@@ -300,6 +300,22 @@ export class PomodoroController {
   }
 
   /**
+   * 清空当前周期进度，并立即从第 1 轮专注重新开始计时。
+   * 用户设置保持不变。
+   * @returns {void}
+   */
+  resetAndStart() {
+    const durationMs = this.settings.focusMinutes * 60 * 1000;
+    this.session = {
+      ...createDefaultSession(),
+      phase: PHASE.FOCUS,
+      round: 1,
+      endAt: Date.now() + durationMs,
+    };
+    this.commit("pomodoro-reset");
+  }
+
+  /**
    * 调试：在「专注中」与「短休息」之间切换，并重置对应阶段倒计时。
    * 从专注切到短休息时会触发 focus-complete，便于测试烤棉花糖场景联动。
    * @returns {string} 切换后的阶段（PHASE.FOCUS 或 PHASE.SHORT_BREAK）

@@ -63,6 +63,7 @@ async function bootstrap() {
     const { phase } = session;
     const focusStartEvents = new Set([
       "focus-start",
+      "pomodoro-reset",
       "short-break-end",
       "long-break-end",
       "skip-short-break",

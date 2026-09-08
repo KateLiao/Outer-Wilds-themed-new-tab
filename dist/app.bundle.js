@@ -47609,6 +47609,19 @@ function updateClock(now) {
 
 let animationFrameId = null;
 let lastRenderAt = 0;
+const BASE_FRAME_MS = 1000 / 60;
+const MAX_FRAME_STEP = 4;
+
+/**
+ * 将基于 60 FPS 调校的缓动系数换算为当前帧间隔下的等效系数。
+ * 这样降到 15/30 FPS 时，过渡耗时仍与 60 FPS 一致。
+ * @param {number} alpha 60 FPS 下的单帧缓动系数
+ * @param {number} frameStep 当前帧相当于多少个 60 FPS 帧
+ * @returns {number}
+ */
+function getFrameAdjustedAlpha(alpha, frameStep) {
+  return 1 - Math.pow(1 - alpha, frameStep);
+}
 
 function getFrameInterval() {
   if (document.hidden) {
@@ -47643,6 +47656,17 @@ function stopAnimation() {
   animationFrameId = null;
 }
 
+/**
+ * 页面显隐或焦点变化时重建动画时钟，避免沿用后台帧预算或累计时间差。
+ */
+function restartAnimation() {
+  stopAnimation();
+  lastRenderAt = 0;
+  if (!document.hidden) {
+    requestNextFrame();
+  }
+}
+
 function animate(time = 0) {
   animationFrameId = null;
   const frameInterval = getFrameInterval();
@@ -47653,12 +47677,14 @@ function animate(time = 0) {
     requestNextFrame();
     return;
   }
+  const elapsedMs = lastRenderAt ? time - lastRenderAt : BASE_FRAME_MS;
+  const frameStep = Math.min(MAX_FRAME_STEP, Math.max(0.25, elapsedMs / BASE_FRAME_MS));
   lastRenderAt = time;
   const t = time * 0.001;
   const now = new Date();
   const clock = updateClock(now);
   const dockTarget = dockInteractionState.active ? (dockInteractionState.mode === "pinned" ? 1 : 0.72) : 0;
-  dockInfluence += (dockTarget - dockInfluence) * 0.055;
+  dockInfluence += (dockTarget - dockInfluence) * getFrameAdjustedAlpha(0.055, frameStep);
   const motion = (reducedMotion ? 0.18 : 1) * motionScale * (1 - dockInfluence * 0.16);
   const beat = 0.82 + Math.sin(clock.secondAngle * 6 + t * 4) * 0.06;
   const emberPulse = 0.86
@@ -47698,7 +47724,7 @@ function animate(time = 0) {
       (0.75 + flame.userData.layer * 0.16) * beat,
     );
     flame.position.y = flame.userData.baseY + wobble * 0.12;
-    flame.rotation.y += (0.004 + index * 0.0002) * motion;
+    flame.rotation.y += (0.004 + index * 0.0002) * motion * frameStep;
     flame.material.opacity = Math.max(0.24, (0.62 - flame.userData.layer * 0.12) + Math.sin(t * 3 + index) * 0.05);
   });
 
@@ -47714,7 +47740,7 @@ function animate(time = 0) {
   }
   sparks.geometry.attributes.position.needsUpdate = true;
   sparks.material.opacity = 0.72 + clickBurst * 0.22;
-  clickBurst *= 0.92;
+  clickBurst *= Math.pow(0.92, frameStep);
 
   cosmicVFX.update(t, camera);
   horizonGlow.material.opacity = 0.1 + Math.sin(t * 0.7) * 0.025;
@@ -47726,27 +47752,37 @@ function animate(time = 0) {
   ship.position.y = ship.userData.baseY;
   ship.rotation.z = 0.02 + Math.sin(t * 0.5) * 0.003 * motion;
   eyeSky.rotation.z = Math.sin(t * 0.08) * 0.035;
-  eyeSymbol.rotation.z += 0.0019 * motion;
+  eyeSymbol.rotation.z += 0.0019 * motion * frameStep;
   coordinateGlyphs.material.opacity = 0.78 + Math.sin(t * 1.4) * 0.1;
 
   const cometAngle = clock.secondAngle + t * 0.22;
   comet.position.set(Math.cos(cometAngle) * 10.5, 5.6 + Math.sin(t * 0.8) * 1.2, -7 + Math.sin(cometAngle) * 6.2);
 
   const targetBlend = roastViewActive ? 1 : 0;
-  roastBlend += (targetBlend - roastBlend) * (roastTransitioningOut ? 0.035 : 0.065);
-  roastReach += ((roastViewActive ? 1 : 0) - roastReach) * 0.012;
+  roastBlend +=
+    (targetBlend - roastBlend)
+    * getFrameAdjustedAlpha(roastTransitioningOut ? 0.035 : 0.065, frameStep);
+  roastReach +=
+    ((roastViewActive ? 1 : 0) - roastReach)
+    * getFrameAdjustedAlpha(0.012, frameStep);
   if (roastBlend < 0.015 && !roastViewActive) {
     roastingRig.visible = false;
     roastTransitioningOut = false;
   }
   if (roastBlend > 0.015) {
     roastingRig.visible = true;
-    camera.position.lerp(roastViewActive ? roastCameraPosition : defaultCameraPosition, roastViewActive ? 0.075 : 0.04);
-    controls.target.lerp(roastViewActive ? roastControlsTarget : defaultControlsTarget, roastViewActive ? 0.08 : 0.045);
+    camera.position.lerp(
+      roastViewActive ? roastCameraPosition : defaultCameraPosition,
+      getFrameAdjustedAlpha(roastViewActive ? 0.075 : 0.04, frameStep),
+    );
+    controls.target.lerp(
+      roastViewActive ? roastControlsTarget : defaultControlsTarget,
+      getFrameAdjustedAlpha(roastViewActive ? 0.08 : 0.045, frameStep),
+    );
     roastingRig.position.y = Math.sin(t * 1.8) * 0.018;
     roastingRig.rotation.z = Math.sin(t * 1.35) * 0.015;
     roastingRig.rotation.y = Math.sin(t * 0.9) * 0.012;
-    roastingRig.userData.marshmallow.rotation.x += 0.012 * motion;
+    roastingRig.userData.marshmallow.rotation.x += 0.012 * motion * frameStep;
     const reachEase = roastReach * roastReach * (3 - 2 * roastReach);
     roastingRig.userData.modelHolder.position.lerpVectors(
       roastingRig.userData.holderStart,
@@ -47762,10 +47798,15 @@ function animate(time = 0) {
     const dockEase = dockInfluence * dockInfluence * (3 - 2 * dockInfluence);
     const targetCameraX = MathUtils.lerp(defaultCameraPosition.x, dockCameraPosition.x, dockEase);
     const targetControlsX = MathUtils.lerp(defaultControlsTarget.x, dockControlsTarget.x, dockEase);
-    camera.position.x += (targetCameraX - camera.position.x) * 0.045;
-    controls.target.x += (targetControlsX - controls.target.x) * 0.052;
+    camera.position.x +=
+      (targetCameraX - camera.position.x)
+      * getFrameAdjustedAlpha(0.045, frameStep);
+    controls.target.x +=
+      (targetControlsX - controls.target.x)
+      * getFrameAdjustedAlpha(0.052, frameStep);
   }
 
+  controls.dampingFactor = getFrameAdjustedAlpha(0.055, frameStep);
   controls.update();
   if (!roastViewActive) {
     controls.target.y = Math.max(0.72, controls.target.y);
@@ -47793,15 +47834,9 @@ function handleResize() {
 }
 
 window.addEventListener("resize", handleResize);
-window.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    stopAnimation();
-  } else {
-    startAnimation();
-  }
-});
-window.addEventListener("focus", startAnimation);
-window.addEventListener("blur", startAnimation);
+document.addEventListener("visibilitychange", restartAnimation);
+window.addEventListener("focus", restartAnimation);
+window.addEventListener("blur", restartAnimation);
 window.addEventListener("beforeunload", () => {
   stopAnimation();
   cosmicVFX.dispose();

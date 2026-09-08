@@ -271,6 +271,34 @@ export function initPomodoroUI(pomodoro, hooks, options) {
   }
 
   /**
+   * 确认后清空当前周期，并立即从第 1 轮专注重新计时。
+   * @returns {Promise<void>}
+   */
+  async function confirmPomodoroReset() {
+    const confirmed = await confirmAction({
+      title: "重置番茄钟",
+      message: "当前倒计时和本轮进度会被清除，并立即从第 1 轮专注重新计时。",
+      confirmLabel: "重置并开始",
+      variant: "danger",
+    });
+    if (!confirmed) {
+      return;
+    }
+
+    warmupAudio();
+    pomodoro.resetAndStart();
+    showToast("番茄钟已重置，正在进行第 1 轮专注");
+  }
+
+  /**
+   * 创建重置番茄钟按钮。
+   * @returns {HTMLButtonElement}
+   */
+  function makePomodoroResetButton() {
+    return makeActionButton("重置番茄钟", "btn-danger", confirmPomodoroReset);
+  }
+
+  /**
    * 根据阶段渲染操作按钮区。
    * @param {object} session
    */
@@ -321,6 +349,10 @@ export function initPomodoroUI(pomodoro, hooks, options) {
           }
         }),
       );
+    }
+
+    if (phase !== PHASE.IDLE) {
+      pomodoroActions.append(makePomodoroResetButton());
     }
   }
 
@@ -947,6 +979,8 @@ export function initPomodoroUI(pomodoro, hooks, options) {
         }),
       );
     }
+
+    actions.append(makePomodoroResetButton());
 
     section.append(status, timer, actions);
     featureDrawerBody.append(section);
