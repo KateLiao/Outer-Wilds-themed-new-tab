@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir demo
           cp newtab.html demo/index.html
-          cp index.html styles.css newtab-main.js feature-settings.js todo.js quick-links.js read-later.js pomodoro.js pomodoro-ui.js confirm-dialog.js audio.js storage-adapter.js demo/
+          cp index.html styles.css tabs.css tabs.js newtab-main.js feature-settings.js todo.js quick-links.js read-later.js pomodoro.js pomodoro-ui.js confirm-dialog.js audio.js storage-adapter.js demo/
           cp -R dist assets icons demo/
 
       - name: Upload GitHub Pages artifact

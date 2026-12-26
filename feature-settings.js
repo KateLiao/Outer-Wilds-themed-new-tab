@@ -32,12 +32,13 @@ export const FEATURE_MODULES = [
     description: "文章与视频消费队列",
     defaultEnabled: true,
   },
+  { id: "tabs", label: "标签页管理", icon: "tabs", description: "跨窗口查找页面和正文", defaultEnabled: true },
 ];
 
 const DEFAULT_ENABLED_MODULES = FEATURE_MODULES.filter((module) => module.defaultEnabled).map((module) => module.id);
 
 export const DEFAULT_FEATURE_SETTINGS = {
-  version: 2,
+  version: 3,
   enabledModuleIds: DEFAULT_ENABLED_MODULES,
   activeModuleId: null,
 };
@@ -193,11 +194,12 @@ export function normalizeFeatureSettings(value = {}) {
   if ((Number(value.version) || 1) < 2 && !enabled.includes("readLater")) {
     enabled = [...enabled, "readLater"];
   }
+  if ((Number(value.version) || 1) < 3) enabled = [...enabled, "tabs"];
   const safeEnabled = enabled.length > 0 ? [...new Set(enabled)] : DEFAULT_ENABLED_MODULES;
   const activeModuleId = safeEnabled.includes(value.activeModuleId) ? value.activeModuleId : null;
 
   return {
-    version: 2,
+    version: 3,
     enabledModuleIds: safeEnabled,
     activeModuleId,
   };

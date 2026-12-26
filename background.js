@@ -269,3 +269,5 @@ async function showActionFeedback(tabId, text, title, color) {
     chrome.action.setTitle({ tabId, title: ACTION_DEFAULT_TITLE }).catch(() => {});
   }, 1800);
 }
+
+importScripts("tab-capture.js");

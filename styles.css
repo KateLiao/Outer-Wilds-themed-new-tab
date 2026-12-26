@@ -209,31 +209,6 @@ body {
   transform: translateY(-2px);
 }
 
-.debug-phase-button {
-  position: absolute;
-  top: clamp(16px, 3vw, 32px);
-  left: clamp(16px, 3vw, 36px);
-  z-index: 4;
-  border: 1px dashed rgba(118, 229, 210, 0.55);
-  border-radius: 999px;
-  padding: 8px 14px;
-  background: rgba(5, 7, 16, 0.62);
-  color: rgba(247, 240, 212, 0.9);
-  font-family: inherit;
-  font-size: 0.78rem;
-  cursor: pointer;
-  backdrop-filter: blur(14px);
-  transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
-}
-
-.debug-phase-button:hover,
-.debug-phase-button:focus-visible {
-  border-color: rgba(118, 229, 210, 0.9);
-  background: rgba(118, 229, 210, 0.12);
-  outline: none;
-  transform: translateY(-2px);
-}
-
 .settings-overlay {
   position: fixed;
   inset: 0;

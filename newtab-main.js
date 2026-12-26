@@ -68,13 +68,10 @@ async function bootstrap() {
       "long-break-end",
       "skip-short-break",
       "skip-long-break",
-      "debug-focus",
     ]);
     const breakStartEvents = new Set([
       "focus-complete",
       "break-start",
-      "debug-short-break",
-      "debug-long-break",
     ]);
 
     if (focusStartEvents.has(eventType) && phase === PHASE.FOCUS) {

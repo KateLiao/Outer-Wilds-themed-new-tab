@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>新标签页</title>
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./tabs.css" />
   </head>
   <body>
     <main class="watch">
@@ -27,10 +28,6 @@
       </section>
 
       <button id="settingsButton" class="settings-button" type="button" aria-label="打开设置">⚙</button>
-
-      <button id="debugPhaseButton" class="debug-phase-button" type="button" title="调试：切换专注/短休息">
-        调试 → 专注
-      </button>
 
       <button id="focusButton" class="focus-button" type="button" aria-label="回到篝火视角">
         <span aria-hidden="true">⌖</span>
@@ -97,6 +94,10 @@
               <label class="toggle">
                 <input id="featureReadLater" name="featureReadLater" type="checkbox" checked />
                 <span>稍后再看</span>
+              </label>
+              <label class="toggle">
+                <input id="featureTabs" name="featureTabs" type="checkbox" checked />
+                <span>标签页管理</span>
               </label>
             </fieldset>
             <fieldset id="settingsQuickLinks" class="settings-group quick-links-settings">

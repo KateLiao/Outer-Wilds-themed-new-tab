@@ -2,6 +2,7 @@
  * 新标签页 UI 控制器：HUD、设置工作台、SVG 启动坞、右侧观测舱面板与功能模块。
  */
 import { PHASE, formatCountdown, DEFAULT_SETTINGS, formatRoundStatus } from "./pomodoro.js";
+import { createTabManager } from "./tabs.js";
 import { FEATURE_MODULES } from "./feature-settings.js";
 import { READ_LATER_STATUS, READ_LATER_TYPE } from "./read-later.js";
 import { onStorageChanged } from "./storage-adapter.js";
@@ -64,8 +65,8 @@ export function initPomodoroUI(pomodoro, hooks, options) {
   const closeSettingsButton = document.querySelector("#closeSettingsButton");
   const resetSettingsButton = document.querySelector("#resetSettingsButton");
   const saveSettingsButton = document.querySelector("#saveSettingsButton");
-  const debugPhaseButton = document.querySelector("#debugPhaseButton");
   const featureDock = document.querySelector("#featureDock");
+  const manager = createTabManager(featureDock);
   const featureDrawer = document.querySelector("#featureDrawer");
   const featureDrawerTitle = document.querySelector("#featureDrawerTitle");
   const featureDrawerKicker = document.querySelector("#featureDrawerKicker");
@@ -225,6 +226,7 @@ export function initPomodoroUI(pomodoro, hooks, options) {
     if (document.querySelector("#featureReadLater")?.checked) {
       enabled.push("readLater");
     }
+    if (document.querySelector("#featureTabs").checked) enabled.push("tabs");
     return enabled.length > 0 ? enabled : ["pomodoro"];
   }
 
@@ -357,23 +359,6 @@ export function initPomodoroUI(pomodoro, hooks, options) {
   }
 
   /**
-   * 更新调试按钮文案。
-   * @param {string} phase
-   */
-  function updateDebugButtonLabel(phase) {
-    if (!debugPhaseButton) {
-      return;
-    }
-    if (phase === PHASE.FOCUS || phase === PHASE.PAUSED) {
-      debugPhaseButton.textContent = "调试 → 休息";
-      debugPhaseButton.title = "切换到休息（短休息或长休息，触发烤棉花糖动画）";
-    } else {
-      debugPhaseButton.textContent = "调试 → 专注";
-      debugPhaseButton.title = "切换到专注中";
-    }
-  }
-
-  /**
    * 渲染 HUD 主界面。
    * @param {object} payload
    */
@@ -405,9 +390,9 @@ export function initPomodoroUI(pomodoro, hooks, options) {
       signalEl.textContent = LABELS[PHASE.IDLE];
     }
 
-    updateDebugButtonLabel(phase);
     renderAudioToggleButton(settings, phase);
-    renderDock();
+    // Dock state is updated by module, panel and read-later changes.
+    // Replacing buttons on a timer tick cancels a pending click.
     if (visibleModuleId === "pomodoro") {
       renderFeatureDrawerContent(visibleModuleId);
     }
@@ -476,6 +461,7 @@ export function initPomodoroUI(pomodoro, hooks, options) {
    * @param {string} moduleId
    */
   function previewFeaturePanel(moduleId) {
+    if (manager.isOpen || moduleId === "tabs") return;
     if (!moduleId || !featureSettings.enabledModuleIds.includes(moduleId)) {
       return;
     }
@@ -518,7 +504,7 @@ export function initPomodoroUI(pomodoro, hooks, options) {
    * 延迟关闭 hover 预览，给鼠标从 Dock 移到面板留出缓冲。
    */
   function schedulePreviewClose() {
-    if (pinnedModuleId || draggedReadLaterId || featureDrawer?.dataset.dragging === "true") {
+    if (manager.isOpen || pinnedModuleId || draggedReadLaterId || featureDrawer?.dataset.dragging === "true") {
       return;
     }
     clearTimeout(closePreviewTimer);
@@ -540,11 +526,10 @@ export function initPomodoroUI(pomodoro, hooks, options) {
       active.blur();
     }
     hoverModuleId = null;
-    if (clearPinned) {
-      pinnedModuleId = null;
-      await featureSettingsController.setActiveModule(null);
-    }
+    const unpin = clearPinned && pinnedModuleId !== null;
+    if (unpin) pinnedModuleId = null;
     updateFeaturePanelState();
+    if (unpin) await featureSettingsController.setActiveModule(null);
   }
 
   /**
@@ -1303,6 +1288,7 @@ export function initPomodoroUI(pomodoro, hooks, options) {
     document.querySelector("#featurePomodoro").checked = currentFeatureSettings.enabledModuleIds.includes("pomodoro");
     document.querySelector("#featureTodayTodo").checked = currentFeatureSettings.enabledModuleIds.includes("todayTodo");
     document.querySelector("#featureQuickLinks").checked = currentFeatureSettings.enabledModuleIds.includes("quickLinks");
+    document.querySelector("#featureTabs").checked = currentFeatureSettings.enabledModuleIds.includes("tabs");
     document.querySelector("#featureReadLater").checked = currentFeatureSettings.enabledModuleIds.includes("readLater");
     renderQuickLinksSettingsList();
     document.querySelector("#focusMinutes").value = merged.focusMinutes;
@@ -1320,19 +1306,6 @@ export function initPomodoroUI(pomodoro, hooks, options) {
   settingsButton.addEventListener("click", () => {
     openSettings();
   });
-
-  if (debugPhaseButton) {
-    debugPhaseButton.addEventListener("click", () => {
-      const nextPhase = pomodoro.debugToggleFocusBreak();
-      const debugLabel =
-        nextPhase === PHASE.SHORT_BREAK
-          ? "调试：短休息"
-          : nextPhase === PHASE.LONG_BREAK
-            ? "调试：长休息"
-            : "调试：专注中";
-      showToast(debugLabel);
-    });
-  }
 
   if (closeSettingsButton) {
     closeSettingsButton.addEventListener("click", (event) => {
@@ -1454,8 +1427,22 @@ export function initPomodoroUI(pomodoro, hooks, options) {
     if (!button || !featureDock.contains(button)) {
       return;
     }
+    if (manager.isOpen || button.dataset.moduleId === "tabs") return;
     event.preventDefault();
     togglePinnedFeaturePanel(button.dataset.moduleId);
+  });
+  featureDock?.addEventListener("click", (event) => {
+    const id = event.target.closest(".feature-dock-button")?.dataset.moduleId;
+    if (!id) return;
+    if (manager.isOpen) {
+      event.stopPropagation();
+      manager.close();
+      if (id !== "tabs" && id !== pinnedModuleId) togglePinnedFeaturePanel(id);
+    } else if (id === "tabs") {
+      clearPanelTimers();
+      closeFeaturePanel({ clearPinned: true });
+      manager.open();
+    }
   });
   featureDock?.addEventListener("pointerenter", clearPanelTimers);
   featureDock?.addEventListener("pointerleave", schedulePreviewClose);
@@ -1599,6 +1586,7 @@ export function initPomodoroUI(pomodoro, hooks, options) {
  */
 function renderModuleIcon(icon) {
   const common = 'class="feature-dock-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"';
+  if (icon === "tabs") return `<svg ${common}><rect x="4" y="8" width="17" height="15" rx="2"/><path d="M8 4h14a3 3 0 0 1 3 3v12M4 13h17M8 10.5h1"/></svg>`;
   if (icon === "timer") {
     return `
       <svg ${common}>

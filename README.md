@@ -1,84 +1,84 @@
 # 木炉星篝火 new tab
 
-Outer Wilds 风格 3D 篝火新标签页 Chrome 扩展，内置可选功能模块、经典番茄钟（专注 -> 烤棉花糖 -> 休息）、今日 TODO、快捷导航与稍后再看，配有专注白噪音、提示音、休息背景音乐与沉浸式星空篝火场景。
+一个以《星际拓荒》为灵感的 Chrome 新标签页扩展。打开新标签页，在 3D 篝火旁开始一轮专注，或从底部程序坞找回散落在多个窗口里的文档。
+
+[在线体验篝火场景](https://kateliao.github.io/Outer-Wilds-themed-new-tab/) · [安装源码版](#安装源码版) · [标签页管理](#标签页管理) · [权限与隐私](#权限与隐私)
 
 [![Deploy demo](https://github.com/KateLiao/Outer-Wilds-themed-new-tab/actions/workflows/pages.yml/badge.svg)](https://github.com/KateLiao/Outer-Wilds-themed-new-tab/actions/workflows/pages.yml)
 [![Package extension](https://github.com/KateLiao/Outer-Wilds-themed-new-tab/actions/workflows/release.yml/badge.svg)](https://github.com/KateLiao/Outer-Wilds-themed-new-tab/actions/workflows/release.yml)
 
 ![木炉星篝火 new tab](./docs/screenshots/newtab-home.jpg)
 
-![休息烤棉花糖](./docs/screenshots/break.jpg)
+## 标签页管理
 
-## 一键预览
+点击底部程序坞的标签页图标，在篝火背景上打开全屏管理页。按 Chrome 原生窗口和标签组浏览，或直接输入关键词。点击结果会切换到对应窗口中已经打开的标签页。
 
-打开在线演示页即可先看效果：
+例如，你在两个窗口里分别打开了「露营装备清单」和「露营路线」。输入「露营」可以同时看到这两个页面，结果会标明各自的窗口和标签组。若只记得清单里写过「防潮垫」，可按下表读取对应网站的正文，再搜索「防潮垫」。
 
-[Live Demo](https://kateliao.github.io/Outer-Wilds-themed-new-tab/)
+| 想做什么 | 操作 |
+| --- | --- |
+| 找回一份文档 | 在「全部窗口」搜索标题、分组、网址或页面类型。可用空格组合关键词，例如「营地 文档」 |
+| 只看一组标签 | 在顶部选择窗口，或点击左侧带原生组色的标签组。点击分组标题可折叠 |
+| 找回刚才看的网页 | 将「按原有分组」切换到「最近访问」。也可以按网站整理显示 |
+| 凭画面找页面 | 切换到缩略图视图，点击卡片右上角放大。预览时用 ← / → 翻页 |
+| 只记得正文中的一句话 | 在「预览与正文设置」选择网站，点击「读取正文」，再搜索关键词并切到「正文」查看命中片段 |
+| 返回篝火 | 点左上角「返回篝火」、再点一次标签页图标，或按 Esc。若有弹窗，Esc 先关闭弹窗 |
 
-> 在线演示页会使用 `localStorage` 保存设置。Chrome 扩展安装后会改用 `chrome.storage`，并启用后台计时与浏览器通知。
+搜索框中可用 ↑ / ↓ 选择结果，按 Enter 跳转。程序坞在管理页保持可用，切换模块不会中断正在进行的番茄钟。
 
-## 安装为 Chrome 扩展
+## 权限与隐私
 
-Chrome 出于安全限制，不允许从 GitHub 直接“一键安装”未上架扩展。这个项目提供自动打包好的 ZIP，下载后只需加载一次解压目录。
+首次使用可选「仅查看标签页」或「授权并开启自动预览」。只查标题时，无需开启自动预览或读取正文。
 
-1. 打开 [Releases](https://github.com/KateLiao/Outer-Wilds-themed-new-tab/releases)
-2. 下载最新版 `outer-wilds-new-tab.zip`
-3. 解压 ZIP 到本地任意目录
-4. 打开 Chrome 的 `chrome://extensions`
-5. 开启右上角「开发者模式」
-6. 点击「加载已解压的扩展程序」，选择刚解压的目录
-7. 打开新标签页即可使用
+| 功能 | 请求的权限 | 数据处理 |
+| --- | --- | --- |
+| 查看标签页 | `tabs`、`tabGroups` | 读取普通窗口的标题、网址和分组信息，跳转到已有页面 |
+| 自动预览 | 所有网站访问权限 `<all_urls>` | 访问普通网页时捕获首次可见区域，生成 WebP 缩略图。不会自动读取正文 |
+| 正文搜索 | `scripting` 和所选网站的访问权限 | 手动读取该网站当前打开页面的可见文字，每页最多 6 万个字符。退出标签页管理即清空正文 |
 
-如果 Release 页面暂时没有 ZIP，也可以按下面的开发者安装方式本地打包。
+**为什么部分页面只有图标？** Chrome 只能截取窗口中当前活动页的可见区域。授权前已在后台的标签，需要切过去停留片刻才会生成预览。扩展不会为补图自动切换标签或滚动网页。无痕窗口和浏览器内部页面不截图。动态文档、画布表格及尚未加载的内容可能无法完整检索。
 
-## 开发者安装
+预览图可能包含敏感内容。扩展不会上传截图和正文。自动预览开关保存在本机，图片仅存于 `chrome.storage.session`，每个标签最多一张，每张压缩图上限 32 KiB。缓存预算为 4 MiB，最多 100 张，超限优先淘汰最早的图片。关闭、刷新或更换标签地址会丢弃旧图。重启浏览器或重新加载扩展后，预览会随访问重新生成。
+
+可在「预览与正文设置」查看用量、关闭并清除预览。网站授权可在 Chrome 扩展详情中管理。
+
+## 安装源码版
+
+要体验本页的标签管理功能，请使用 `master` 分支。旧版 [v1.3.0](https://github.com/KateLiao/Outer-Wilds-themed-new-tab/releases/tag/v1.3.0) 的安装包不包含此功能。
+
+1. [下载 master 源码 ZIP](https://github.com/KateLiao/Outer-Wilds-themed-new-tab/archive/refs/heads/master.zip)，解压到一个长期保留的目录。仓库已包含构建好的 3D 场景。
+2. 在 Chrome 地址栏输入 `chrome://extensions/`，开启「开发者模式」。
+3. 点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。
+4. 按 ⌘ + T 或 Ctrl + T 打开一个新标签页。
+
+**更新现有安装**时，先更新原目录的文件，再在扩展管理页点击「重新加载」。如果同时启用了其他新标签页扩展，原有标签可能仍显示其他扩展的页面，请新建一个标签页验证。
+
+## 本地开发
+
+使用 Node.js 20 或更新版本，在项目根目录执行以下命令。
 
 ```bash
-npm install
-npm run pack:extension
-```
-
-执行后会生成：
-
-```text
-release/outer-wilds-new-tab.zip
-```
-
-你也可以直接加载项目根目录：
-
-```bash
-npm install
-npm run build
-```
-
-然后在 `chrome://extensions` 中选择本项目根目录作为「已解压的扩展程序」。
-
-## 本地预览
-
-```bash
-npm install
+npm ci
 npm run build
 npm start
 ```
 
-| 页面 | 用途 |
-|------|------|
-| `http://localhost:6287/newtab.html` | 与扩展新标签页一致的完整体验（推荐） |
-| `http://localhost:6287/index.html` | 同 UI 的备用入口 |
-
-本地开发时 `chrome.storage` 会降级为 `localStorage`，后台计时与浏览器通知不可用，番茄钟核心流程仍可测试。
+访问 [本地预览](http://localhost:6287/newtab.html) 查看场景和番茄钟。在线演示和本地网页使用 `localStorage`，无法读取真实标签页、后台计时或发送扩展通知。测试这些功能时请按上面的步骤加载项目根目录。
 
 ## 功能截图
 
 ![番茄钟计时](./docs/screenshots/pomodoro.jpg)
+
+![休息烤棉花糖](./docs/screenshots/break.jpg)
 
 ## 常用命令
 
 | 命令 | 说明 |
 |------|------|
 | `npm run build` | 将 `app.js` 及 Three.js 依赖打包为 `dist/app.bundle.js` |
+| `npm test` | 模拟 Chrome 环境，检查预览授权、切页、回收和缓存上限 |
 | `npm run check` | 检查全部运行时代码语法并完成生产构建 |
-| `npm run pack:extension` | 构建并生成可上传 Release / 可本地安装的扩展 ZIP |
+| `npm run pack:extension` | 构建并生成可安装的 `release/outer-wilds-new-tab.zip` |
 | `npm start` | 启动本地静态预览服务 |
 
 修改 `app.js`、`outer-wilds-vfx.js` 或 `vfx-shaders.js` 后，请重新执行 `npm run build`，再在 Chrome 扩展页点击「重新加载」。
@@ -94,18 +94,11 @@ npm start
 
 第一次使用 GitHub Pages 时，请在仓库 `Settings -> Pages` 中将 Source 设为 `GitHub Actions`。
 
-发布 V1.3 示例：
-
-```bash
-git tag v1.3.0
-git push origin v1.3.0
-```
-
 推送 tag 后，`Package extension` 会自动构建 ZIP 并创建 GitHub Release。
 
 ## 功能摘要
 
-- 可选功能模块：SVG 启动坞默认启用番茄钟、今日 TODO、快捷导航与稍后再看，设置中可开关模块
+- 可选功能模块：底部程序坞默认启用番茄钟、今日 TODO、快捷导航、稍后再看和标签页管理，设置中可开关模块
 - 设置工作台：右上角齿轮打开右侧全高设置面板，分区管理模块、快捷导航与番茄钟参数
 - 右侧观测舱面板：hover 预览、click 常驻；面板打开时 canvas 仍全屏，3D 相机轻微平移让构图向左让位
 - 今日 TODO：支持快速添加、完成/取消完成、编辑标题、删除、清空已完成；长标题自动换行，且不会按日期自动删除或隐藏
@@ -119,7 +112,6 @@ git push origin v1.3.0
 - 后台可靠：关闭标签后由 Service Worker 继续计时；标签在后台时推送浏览器通知
 - 确认交互：放弃专注、跳过休息使用统一弹窗，替代浏览器原生 `confirm`
 - 可选手动烤火：Idle 状态下双击场景可进入烤棉花糖视角（设置中可关闭）
-- 调试：左上角按钮可快速切换「专注中 <-> 短休息」（开发调试用）
 
 ## 项目结构
 
@@ -129,6 +121,9 @@ git push origin v1.3.0
 | `newtab.html` | 新标签页入口 |
 | `newtab-main.js` | 应用入口，串联番茄钟与 3D 场景 |
 | `feature-settings.js` | 功能模块注册表与模块开关设置 |
+| `tabs.js` / `tabs.css` | 跨窗口浏览、分组筛选、页面预览和正文检索 |
+| `tab-capture.js` | 后台截图、压缩、会话缓存和清理 |
+| `tests/tab-capture.test.js` | 自动预览回归测试 |
 | `todo.js` | 今日 TODO 数据控制器 |
 | `quick-links.js` | 快捷导航数据控制器与 favicon 推导 |
 | `read-later.js` | 稍后再看数据、分类、状态与排序控制器 |

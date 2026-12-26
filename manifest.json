@@ -24,7 +24,8 @@
     }
   },
   "permissions": ["storage", "notifications", "alarms", "activeTab"],
-  "host_permissions": [],
+  "optional_permissions": ["tabs", "tabGroups", "scripting"],
+  "optional_host_permissions": ["<all_urls>"],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; img-src 'self' data: http: https:"
   }

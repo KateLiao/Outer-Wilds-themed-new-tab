@@ -5,10 +5,10 @@
   "main": "app.js",
   "scripts": {
     "build": "rollup -c",
-    "check": "node --check app.js && node --check audio.js && node --check background.js && node --check confirm-dialog.js && node --check feature-settings.js && node --check newtab-main.js && node --check pomodoro-ui.js && node --check pomodoro.js && node --check quick-links.js && node --check read-later.js && node --check storage-adapter.js && node --check todo.js && npm run build",
+    "check": "node --check tabs.js && node --check tab-capture.js && node --check app.js && node --check audio.js && node --check background.js && node --check confirm-dialog.js && node --check feature-settings.js && node --check newtab-main.js && node --check pomodoro-ui.js && node --check pomodoro.js && node --check quick-links.js && node --check read-later.js && node --check storage-adapter.js && node --check todo.js && npm run build",
     "start": "node scripts/serve-static.mjs 6287",
-    "pack:extension": "npm run check && rm -rf release && mkdir -p release && zip -r release/outer-wilds-new-tab.zip manifest.json newtab.html index.html styles.css newtab-main.js feature-settings.js todo.js quick-links.js read-later.js pomodoro.js pomodoro-ui.js confirm-dialog.js audio.js storage-adapter.js background.js dist assets icons -x \"*.DS_Store\" \"assets/*_optimized.glb\" \"assets/video-overlays/*\" \"icons/fire-emoji.svg\"",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "pack:extension": "npm run check && rm -rf release && mkdir -p release && zip -r release/outer-wilds-new-tab.zip manifest.json newtab.html index.html styles.css tabs.css tabs.js tab-capture.js newtab-main.js feature-settings.js todo.js quick-links.js read-later.js pomodoro.js pomodoro-ui.js confirm-dialog.js audio.js storage-adapter.js background.js dist assets icons -x \"*.DS_Store\" \"assets/*_optimized.glb\" \"assets/video-overlays/*\" \"icons/fire-emoji.svg\"",
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [
     "chrome-extension",

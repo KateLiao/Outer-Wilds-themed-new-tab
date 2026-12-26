@@ -316,47 +316,6 @@ export class PomodoroController {
   }
 
   /**
-   * 调试：在「专注中」与「短休息」之间切换，并重置对应阶段倒计时。
-   * 从专注切到短休息时会触发 focus-complete，便于测试烤棉花糖场景联动。
-   * @returns {string} 切换后的阶段（PHASE.FOCUS 或 PHASE.SHORT_BREAK）
-   */
-  debugToggleFocusBreak() {
-    const { phase, round } = this.session;
-    const safeRound = normalizeRound(round || 1, this.settings.cyclesBeforeLong);
-
-    if (phase === PHASE.FOCUS || phase === PHASE.PAUSED) {
-      const isLongBreak = isLongBreakRound(safeRound, this.settings.cyclesBeforeLong);
-      const breakPhase = isLongBreak ? PHASE.LONG_BREAK : PHASE.SHORT_BREAK;
-      const durationMs = isLongBreak
-        ? this.settings.longBreakMinutes * 60 * 1000
-        : this.settings.shortBreakMinutes * 60 * 1000;
-
-      this.session.phase = breakPhase;
-      this.session.round = safeRound;
-      this.session.endAt = Date.now() + durationMs;
-      this.session.pausedRemainingMs = null;
-      this.session.pausedFromPhase = null;
-      this.session.ceremonyStartedAt = null;
-      this.session.pendingBreak = null;
-      this.session.completedMessageUntil = null;
-      this.onComplete({ type: "focus-complete", round: safeRound, debug: true });
-      this.commit(isLongBreak ? "debug-long-break" : "debug-short-break");
-      return breakPhase;
-    }
-
-    const durationMs = this.settings.focusMinutes * 60 * 1000;
-    this.session = {
-      ...createDefaultSession(),
-      phase: PHASE.FOCUS,
-      round: safeRound,
-      endAt: Date.now() + durationMs,
-      completedMessageUntil: null,
-    };
-    this.commit("debug-focus");
-    return PHASE.FOCUS;
-  }
-
-  /**
    * 跳过休息：根据 autoStart 决定进入下一轮专注或 idle。
    * @returns {void}
    */
